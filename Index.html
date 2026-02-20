@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Morse Pro | Practice & Convert</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --input-bg: #0f172a;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --success: #10b981;
+      --danger: #ef4444;
+      --border: #334155;
+      --font-sans: 'Inter', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; transition: all 0.2s ease; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 20px auto 40px;
+      padding: 0 20px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-left { display: flex; align-items: center; gap: 15px; }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin: 0;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Tab System */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      background: var(--card-bg);
+      padding: 6px;
+      border-radius: 12px;
+      width: fit-content;
+    }
+
+    .tab-btn {
+      padding: 8px 20px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Signal Visualizer */
+    .indicator-puck {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #334155;
+    }
+    .indicator-puck.active {
+      background: var(--accent);
+      box-shadow: 0 0 15px var(--accent);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 20px;
+    }
+
+    .card {
+      grid-column: span 12;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    @media (min-width: 992px) {
+      .span-8 { grid-column: span 8; }
+      .span-4 { grid-column: span 4; }
+    }
+
+    h2 {
+      font-size: 1rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 0;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    label { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 6px; display: block; }
+
+    textarea, input[type="text"] {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.95rem;
+      font-family: var(--font-mono);
+      outline: none;
+    }
+
+    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0; }
+
+    button {
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #334155;
+      color: white;
+      font-size: 0.85rem;
+    }
+
+    button:hover { background: #475569; }
+    button.primary { background: var(--accent); color: #0f172a; border: none; }
+    button.success { background: var(--success); color: #06261e; border: none; }
+    button.danger { background: var(--danger); color: white; border: none; }
+    button.outline { background: transparent; color: var(--text-muted); }
+
+    .output-box {
+      background: var(--input-bg);
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      min-height: 50px;
+      font-family: var(--font-mono);
+      word-break: break-all;
+      color: var(--accent);
+    }
+
+    .settings-grid { display: flex; flex-direction: column; gap: 12px; }
+    .setting-item {
+      background: var(--input-bg);
+      padding: 10px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .keying-area {
+      height: 120px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0f172a;
+      cursor: pointer;
+      user-select: none;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+    .keying-area.active { border-color: var(--accent); background: #1e293b; color: var(--accent); }
+
+    .reference-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .reference-table td { 
+      padding: 12px; 
+      border-bottom: 1px solid var(--border); 
+      background: var(--input-bg);
+    }
+    .char-cell { font-weight: 700; color: var(--text-muted); width: 30%; font-size: 1.2rem; }
+    .morse-cell { font-family: var(--font-mono); color: var(--accent); font-size: 1.2rem; letter-spacing: 3px; }
+
+    /* Credits Section Style */
+    .credits-section {
+      margin-top: 40px;
+      border-top: 1px solid var(--border);
+      padding-top: 30px;
+    }
+    .credits-content {
+      background: rgba(56, 189, 248, 0.05);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .credits-content h3 {
+      margin-top: 0;
+      font-size: 1.1rem;
+      color: var(--accent);
+    }
+    .credits-content p {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 15px;
+    }
+    .credits-content b { color: var(--text-main); }
+
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="header-left">
+      <h1>Morse Pro</h1>
+      <div id="statusLight" class="indicator-puck"></div>
+    </div>
+    <button class="danger" id="appResetBtn">Reset App</button>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('practice')">Practice Suite</button>
+    <button class="tab-btn" onclick="switchTab('reference')">Reference Map</button>
+  </div>
+
+  <div id="practiceView" class="view active">
+    <div class="grid">
+      <div class="card span-8">
+        <h2>Text to Morse</h2>
+        <textarea id="textIn" placeholder="Type English here..."></textarea>
+        <div class="btn-group">
+          <button class="primary" id="toMorseBtn">Convert</button>
+          <button id="playMorseBtn">Play Audio</button>
+          <button class="outline" id="clearTextBtn">Clear</button>
+        </div>
+        <div class="output-box" id="morseOut"></div>
+      </div>
+
+      <div class="card span-4">
+        <div style="display:flex; justify-content:space-between; margin-bottom:15px">
+          <h2 style="margin:0">Settings</h2>
+          <button class="outline" id="settingsResetBtn" style="padding:2px 8px; font-size:0.7rem">Defaults</button>
+        </div>
+        <div class="settings-grid">
+          <div class="setting-item">
+            <label>Speed</label>
+            <input type="range" id="wpm" min="5" max="40" value="20" />
+            <span id="wpmVal">20</span>
+          </div>
+          <div class="setting-item">
+            <label>Pitch</label>
+            <input type="range" id="hz" min="300" max="900" value="600" />
+            <span id="hzVal">600</span>
+          </div>
+          <div class="setting-item">
+            <label>Volume</label>
+            <input type="range" id="vol" min="0" max="100" value="70" />
+            <span id="volVal">70%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card span-8">
+        <h2>Morse to Text</h2>
+        <textarea id="morseIn" placeholder=".... . .-.. .-.. ---"></textarea>
+        <div class="btn-group">
+          <button class="primary" id="toTextBtn">Decode</button>
+          <button id="playFromMorseBtn">Play</button>
+          <button class="outline" id="clearMorseBtn">Clear</button>
+        </div>
+        <div class="output-box" id="textOut" style="color:var(--text-main)"></div>
+      </div>
+
+      <div class="card span-4">
+        <h2>Manual Keyer</h2>
+        <div id="keyPad" class="keying-area">SPACEBAR OR CLICK</div>
+        <div class="btn-group">
+          <button class="success" id="playKeyedBtn">Play</button>
+          <button class="danger" id="clearKeyedBtn">Reset</button>
+        </div>
+        <div class="output-box" id="keyedOut" style="min-height: 40px; font-size: 0.9rem;"></div>
+      </div>
+
+      <div class="card span-12">
+        <h2>Listen & Type</h2>
+        <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+          <button class="primary" id="playRandomBtn">New Word</button>
+          <button id="repeatBtn">Repeat</button>
+          <input id="answer" type="text" placeholder="Your answer..." style="width: 200px;" />
+          <button class="success" id="checkBtn">Check</button>
+          <span id="listenFeedback"></span>
+        </div>
+        <div style="margin-top: 15px; font-size: 0.85rem; color: var(--text-muted)">
+          Last Target: <span id="listenTarget" class="morse-cell" style="font-size:0.9rem">----</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="referenceView" class="view">
+    <div class="card">
+      <h2>Morse Code Dictionary</h2>
+      <table class="reference-table">
+        <tbody id="refTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer class="credits-section">
+    <div class="credits-content">
+      <h3>Project Note</h3>
+      <p>Hello, this is the test of developing a webpage using Ai models (<b>Google Gemini</b> and <b>ChatGPT</b>).</p>
+      <p>Hi, My Self <b>Ravindra</b>, the developer of this webpage. I have Zero Knowledge about how to create a website or how to write HTML, CSS, and JS. Thanks to these two AI Models: <b>ChatGPT</b>, who built the overall structure of this webpage, and <b>Google Gemini</b>, for refinement and additional features. AI Models are very powerful tools to learn and create various things, and this project is a prime example of it.</p>
+    </div>
+  </footer>
+</div>
+
+<script>
+    const CHAR_TO_MORSE = {
+      'A':'.-','B':'-...','C':'-.-.','D':'-..','E':'.','F':'..-.','G':'--.','H':'....','I':'..','J':'.---','K':'-.-','L':'.-..','M':'--','N':'-.','O':'---','P':'.--.','Q':'--.-','R':'.-.','S':'...','T':'-','U':'..-','V':'...-','W':'.--','X':'-..-','Y':'-.--','Z':'--..',
+      '0':'-----','1':'.----','2':'..---','3':'...--','4':'....-','5':'.....','6':'-....','7':'--...','8':'---..','9':'----.',
+      '.':'.-.-.-', ',':'--..--', '?':'..--..', '!':'-.-.--', '/':'-..-.', ' ':'/'
+    };
+    const MORSE_TO_CHAR = Object.fromEntries(Object.entries(CHAR_TO_MORSE).map(([k,v])=>[v,k]));
+    const WORDS = ["PARIS", "HELLO", "WORLD", "RADIO", "SIGNAL", "CODE", "TEST", "MORSE", "DIT", "DAH"];
+
+    let actx, gain, osc;
+    const light = document.getElementById('statusLight');
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId + 'View').classList.add('active');
+      event.currentTarget.classList.add('active');
+    }
+
+    function ensureAudio() {
+      if (!actx) {
+        actx = new (window.AudioContext || window.webkitAudioContext)();
+        gain = actx.createGain();
+        gain.gain.value = 0;
+        gain.connect(actx.destination);
+      }
+    }
+
+    function toggleVisual(on) {
+      on ? light.classList.add('active') : light.classList.remove('active');
+    }
+
+    async function playMorseString(seq) {
+      ensureAudio();
+      if(osc) { try { osc.stop(); } catch(e){} }
+      osc = actx.createOscillator();
+      osc.frequency.value = document.getElementById('hz').value;
+      osc.connect(gain);
+      osc.start();
+
+      const unit = 1200 / document.getElementById('wpm').value / 1000;
+      let t = actx.currentTime + 0.05;
+
+      seq.split('').forEach(char => {
+        if (char === '.') {
+          gain.gain.setTargetAtTime(document.getElementById('vol').value/100, t, 0.005);
+          setTimeout(() => toggleVisual(true), Math.max(0, (t - actx.currentTime) * 1000));
+          t += unit;
+          gain.gain.setTargetAtTime(0, t, 0.005);
+          setTimeout(() => toggleVisual(false), Math.max(0, (t - actx.currentTime) * 1000));
+          t += unit;
+        } else if (char === '-') {
+          gain.gain.setTargetAtTime(document.getElementById('vol').value/100, t, 0.005);
+          setTimeout(() => toggleVisual(true), Math.max(0, (t - actx.currentTime) * 1000));
+          t += unit * 3;
+          gain.gain.setTargetAtTime(0, t, 0.005);
+          setTimeout(() => toggleVisual(false), Math.max(0, (t - actx.currentTime) * 1000));
+          t += unit;
+        } else if (char === ' ') { t += unit * 2; }
+      });
+      setTimeout(() => { if(osc) try{osc.stop();}catch(e){} }, (t - actx.currentTime + 0.1) * 1000);
+    }
+
+    // Keyer
+    let keyStartTime = 0, keyedBuffer = "";
+    function handleKeyDown() {
+      if (keyStartTime) return;
+      ensureAudio();
+      if(!osc) { osc = actx.createOscillator(); osc.frequency.value = document.getElementById('hz').value; osc.connect(gain); osc.start(); }
+      keyStartTime = performance.now();
+      gain.gain.setTargetAtTime(document.getElementById('vol').value/100, actx.currentTime, 0.005);
+      document.getElementById('keyPad').classList.add('active');
+      toggleVisual(true);
+    }
+    function handleKeyUp() {
+      if (!keyStartTime) return;
+      const duration = performance.now() - keyStartTime;
+      keyedBuffer += (duration < (1200 / document.getElementById('wpm').value) * 2) ? "." : "-";
+      keyStartTime = 0;
+      gain.gain.setTargetAtTime(0, actx.currentTime, 0.005);
+      document.getElementById('keyPad').classList.remove('active');
+      document.getElementById('keyedOut').textContent = keyedBuffer;
+      toggleVisual(false);
+    }
+
+    // Reference
+    function initReference() {
+      const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".split('');
+      let html = "";
+      for(let i=0; i<chars.length; i+=2) {
+        html += `<tr>
+          <td class="char-cell">${chars[i]}</td><td class="morse-cell">${CHAR_TO_MORSE[chars[i]]}</td>
+          <td class="char-cell">${chars[i+1]||''}</td><td class="morse-cell">${chars[i+1]?CHAR_TO_MORSE[chars[i+1]]:''}</td>
+        </tr>`;
+      }
+      document.getElementById('refTable').innerHTML = html;
+    }
+
+    // UI Actions
+    document.getElementById('appResetBtn').onclick = () => location.reload();
+    document.getElementById('settingsResetBtn').onclick = () => {
+        document.getElementById('wpm').value = 20; document.getElementById('hz').value = 600; document.getElementById('vol').value = 70;
+        ['wpm','hz','vol'].forEach(id => document.getElementById(id+'Val').textContent = document.getElementById(id).value + (id==='vol'?'%':''));
+    };
+    document.getElementById('toMorseBtn').onclick = () => {
+      document.getElementById('morseOut').textContent = document.getElementById('textIn').value.toUpperCase().split('').map(c => CHAR_TO_MORSE[c] || '').join(' ');
+    };
+    document.getElementById('toTextBtn').onclick = () => {
+      document.getElementById('textOut').textContent = document.getElementById('morseIn').value.trim().split(' / ').map(w => w.split(' ').map(c => MORSE_TO_CHAR[c] || '').join('')).join(' ');
+    };
+    document.getElementById('clearTextBtn').onclick = () => { document.getElementById('textIn').value = ""; document.getElementById('morseOut').textContent = ""; };
+    document.getElementById('clearMorseBtn').onclick = () => { document.getElementById('morseIn').value = ""; document.getElementById('textOut').textContent = ""; };
+    document.getElementById('clearKeyedBtn').onclick = () => { keyedBuffer = ""; document.getElementById('keyedOut').textContent = ""; };
+    document.getElementById('playMorseBtn').onclick = () => playMorseString(document.getElementById('morseOut').textContent);
+    document.getElementById('playKeyedBtn').onclick = () => playMorseString(keyedBuffer);
+    
+    // Listen Game
+    let currentWord = "";
+    document.getElementById('playRandomBtn').onclick = () => {
+        currentWord = WORDS[Math.floor(Math.random()*WORDS.length)];
+        document.getElementById('listenTarget').textContent = "PLAYING...";
+        playMorseString(currentWord.split('').map(c => CHAR_TO_MORSE[c]).join(' '));
+        setTimeout(() => document.getElementById('listenTarget').textContent = "????", 1000);
+    };
+    document.getElementById('checkBtn').onclick = () => {
+        const win = document.getElementById('answer').value.toUpperCase() === currentWord;
+        document.getElementById('listenFeedback').textContent = win ? "✓ Correct!" : "✗ Try again!";
+        document.getElementById('listenFeedback').style.color = win ? "var(--success)" : "var(--danger)";
+        if(win) document.getElementById('listenTarget').textContent = currentWord;
+    };
+
+    const kp = document.getElementById('keyPad');
+    kp.onpointerdown = handleKeyDown; kp.onpointerup = handleKeyUp;
+    window.onkeydown = (e) => { if(e.code === "Space") { e.preventDefault(); handleKeyDown(); }};
+    window.onkeyup = (e) => { if(e.code === "Space") handleKeyUp(); };
+    ['wpm','hz','vol'].forEach(id => {
+      const el = document.getElementById(id);
+      el.oninput = () => document.getElementById(id+'Val').textContent = el.value + (id==='vol'?'%':'');
+    });
+
+    initReference();
+</script>
+</body>
+</html>
